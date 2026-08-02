@@ -1,0 +1,9 @@
+venv/
+__pycache__/
+*.pyc
+
+# Claves privadas — nunca subir
+*.pem
+
+.env
+.DS_Store

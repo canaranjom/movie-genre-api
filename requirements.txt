@@ -1,0 +1,17 @@
+flask==3.0.0
+gunicorn==21.2.0
+joblib==1.3.2
+numpy==1.26.4
+scipy==1.12.0
+
+# Pinado: es la version con la que se serializaron los .joblib de artifacts/
+scikit-learn==1.4.0
+
+tokenizers==0.15.2
+transformers==4.38.0
+sentence-transformers==2.6.0
+
+# torch NO va aqui a proposito. El Dockerfile lo instala aparte desde el indice
+# CPU de PyTorch; si se declara aqui, pip baja el build de PyPI que arrastra las
+# deps CUDA de NVIDIA (~2.5 GB de imagen). Para instalar en local:
+#   pip install torch==2.1.0 --index-url https://download.pytorch.org/whl/cpu

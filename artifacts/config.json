@@ -1,0 +1,5 @@
+{
+  "w_minilm": 0.3,
+  "modelo_st": "sentence-transformers/all-MiniLM-L6-v2",
+  "auc_holdout": 0.9183607444811693
+}
