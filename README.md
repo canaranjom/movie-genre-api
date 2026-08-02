@@ -1,20 +1,10 @@
----
-title: Predictor de Género de Películas
-emoji: 🎬
-colorFrom: indigo
-colorTo: purple
-sdk: docker
-app_port: 7860
-pinned: false
----
-
 # 🎬 Predictor de Género de Películas
 
 API Flask con frontend propio que predice los géneros de una película a partir de su
 título, año y sinopsis. Multietiqueta sobre **24 géneros**.
 
-> La demo está alojada en un Space gratuito: si lleva días sin visitas puede tardar
-> ~1 minuto en despertar.
+> La demo corre en Cloud Run con escalado a cero: la primera petición tras un rato de
+> inactividad puede tardar ~15 s en responder mientras arranca el contenedor.
 
 ## Modelo
 
@@ -43,7 +33,7 @@ El entrenamiento completo está en `train_export.py`, que genera los artefactos 
 ### Ejemplo
 
 ```bash
-curl -X POST https://<usuario>-movie-genre-api.hf.space/predict \
+curl -X POST https://<url-del-servicio>.run.app/predict \
   -H "Content-Type: application/json" \
   -d '{
         "title": "The Texas Chainsaw Massacre",
@@ -71,8 +61,8 @@ Con Docker (igual que en producción):
 
 ```bash
 docker build -t movie-genre-api .
-docker run -p 7860:7860 movie-genre-api
-# http://localhost:7860
+docker run -p 8080:8080 movie-genre-api
+# http://localhost:8080
 ```
 
 Sin Docker:
@@ -96,6 +86,25 @@ python train_export.py
 Descarga el dataset, reentrena las dos ramas, busca el peso óptimo del ensamble y
 reescribe `artifacts/`. Toma unos minutos en CPU.
 
+## Desplegar en Cloud Run
+
+```bash
+gcloud run deploy movie-genre-api \
+  --source . \
+  --region us-central1 \
+  --memory 1Gi \
+  --cpu 1 \
+  --min-instances 0 \
+  --max-instances 2 \
+  --concurrency 8 \
+  --timeout 300 \
+  --allow-unauthenticated
+```
+
+`--min-instances 0` es lo que mantiene el costo dentro del free tier: sin tráfico no hay
+instancias corriendo. El precio es un arranque en frío de ~15 s. `--max-instances 2` es un
+tope de seguridad para que un pico de tráfico no genere factura.
+
 ## Stack
 
-Flask · scikit-learn · sentence-transformers · gunicorn · Docker · Hugging Face Spaces
+Flask · scikit-learn · sentence-transformers · gunicorn · Docker · Google Cloud Run

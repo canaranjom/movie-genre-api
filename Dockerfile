@@ -8,7 +8,8 @@ USER user
 ENV HOME=/home/user \
     PATH=/home/user/.local/bin:$PATH \
     HF_HOME=/home/user/.cache/huggingface \
-    PYTHONUNBUFFERED=1
+    PYTHONUNBUFFERED=1 \
+    PORT=8080
 
 WORKDIR $HOME/app
 
@@ -24,9 +25,12 @@ RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTr
 
 COPY --chown=user . .
 
-EXPOSE 7860
+EXPOSE 8080
 
-# 1 worker: app.py carga modelo y artefactos a nivel de modulo (~1 GB RAM),
+# Forma shell (no exec) a proposito: hay que expandir $PORT, que Cloud Run
+# inyecta en tiempo de ejecucion. `exec` deja gunicorn como PID 1 para que
+# reciba las senales de apagado del contenedor.
+# 1 worker: app.py carga modelo y artefactos a nivel de modulo (~500 MB RAM),
 # cada worker extra los duplicaria. Los threads cubren la concurrencia de la demo.
-CMD ["gunicorn", "--bind", "0.0.0.0:7860", "--workers", "1", "--threads", "4", \
-     "--timeout", "120", "--preload", "app:app"]
+CMD exec gunicorn --bind 0.0.0.0:${PORT:-8080} --workers 1 --threads 4 \
+    --timeout 120 --preload app:app
