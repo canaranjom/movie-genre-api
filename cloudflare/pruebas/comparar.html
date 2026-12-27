@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><pre id="r">corriendo</pre>
+<script type="module">
+import { cargar, probTfidf, probMiniLM, unir } from '../public/modelo.js';
+const out = document.getElementById('r');
+try {
+  const [m, ref] = await Promise.all([cargar('../public/modelo/'), fetch('referencia.json').then(r => r.json())]);
+  let max = 0, suma = 0, n = 0, t1 = 0, t3 = 0;
+  for (const r of ref) {
+    const p = unir(m, await probMiniLM(m, r.plot), probTfidf(m, r.title, r.plot, r.year));
+    const G = m.meta.generos; G.forEach((g, i) => { const d = Math.abs(p[i] - r.p[g]); max = Math.max(max, d); suma += d; n++; });
+    const top = f => [...G].sort((a, b) => f(b) - f(a)).slice(0, 3);
+    const a = top(g => p[G.indexOf(g)]), b = top(g => r.p[g]);
+    t1 += a[0] === b[0]; t3 += a.every(x => b.includes(x));
+  }
+  const kb = performance.getEntriesByType('resource').map(e => [e.name.split('/').pop().slice(0, 50), Math.round(e.encodedBodySize / 1024)]).filter(x => x[1] > 50);
+  out.textContent = 'FIN ' + JSON.stringify({ peliculas: ref.length, difMax: max, difMedia: suma / n, primero: t1, top3: t3, kb });
+} catch (e) { out.textContent = 'FIN ERROR ' + e.stack; }
+fetch('/fin', { method: 'POST', body: out.textContent });
+</script>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎬 Predictor de Género de Películas</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="bg-gradient"></div>
+
+<main class="container">
+
+  <header>
+    <h1>🎬 Predictor de Género</h1>
+    <p class="subtitle">Dale el título y la sinopsis de una película. El modelo te dirá qué géneros le corresponden.</p>
+    <div class="meta">
+      <span class="badge">MiniLM + TF-IDF</span>
+      <span class="badge">24 géneros</span>
+      <span class="badge">AUC holdout: 0.9184</span>
+    </div>
+  </header>
+
+  <section class="card">
+    <form id="form-pelicula">
+      <div class="campo">
+        <label for="title">Título</label>
+        <input id="title" name="title" type="text" placeholder="ej. The Texas Chainsaw Massacre" required>
+      </div>
+      <div class="campo">
+        <label for="year">Año</label>
+        <input id="year" name="year" type="number" min="1894" max="2030" value="2000" required>
+      </div>
+      <div class="campo ancho">
+        <label for="plot">Sinopsis (en inglés, mínimo unas pocas frases)</label>
+        <textarea id="plot" name="plot" rows="6" placeholder="A group of friends traveling through Texas encounter a deranged family of cannibals..." required></textarea>
+      </div>
+      <button type="submit" id="btn-submit">
+        <span class="btn-label">Predecir géneros</span>
+        <span class="btn-spinner" hidden></span>
+      </button>
+      <p id="estado" class="subtitle" role="status">La primera predicción descarga unos 30 MB; las siguientes son inmediatas.</p>
+    </form>
+  </section>
+
+  <section id="resultados" class="card" hidden>
+    <h2>Resultado</h2>
+    <p id="aviso" class="subtitle" hidden></p>
+    <div id="top3" class="top3"></div>
+    <div id="ranking" class="ranking"></div>
+  </section>
+
+  <footer>
+    El modelo corre en tu navegador: lo que escribes no se envía a ningún servidor · Proyecto MIAD 2026
+  </footer>
+</main>
+
+<script type="module" src="script.js"></script>
+</body>
+</html>
