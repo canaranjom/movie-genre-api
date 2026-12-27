@@ -3,8 +3,12 @@
 API Flask con frontend propio que predice los géneros de una película a partir de su
 título, año y sinopsis. Multietiqueta sobre **24 géneros**.
 
-> La demo corre en Cloud Run con escalado a cero: la primera petición tras un rato de
-> inactividad puede tardar ~15 s en responder mientras arranca el contenedor.
+🔗 **Demo:** https://generos-de-peliculas.canaranjom.workers.dev
+📦 **Repo:** https://github.com/canaranjom/movie-genre-api
+
+> La demo corre en el navegador, con archivos estáticos en Cloudflare: ver [`cloudflare/`](cloudflare/).
+> La primera predicción descarga unos 30 MB. La API en Flask de este repositorio se puede correr en local
+> o desplegar en Cloud Run.
 
 ## Modelo
 
@@ -33,7 +37,7 @@ El entrenamiento completo está en `train_export.py`, que genera los artefactos 
 ### Ejemplo
 
 ```bash
-curl -X POST https://<url-del-servicio>.run.app/predict \
+curl -X POST http://localhost:8080/predict \
   -H "Content-Type: application/json" \
   -d '{
         "title": "The Texas Chainsaw Massacre",
@@ -86,7 +90,7 @@ python train_export.py
 Descarga el dataset, reentrena las dos ramas, busca el peso óptimo del ensamble y
 reescribe `artifacts/`. Toma unos minutos en CPU.
 
-## Desplegar en Cloud Run
+## Desplegar la API en Cloud Run (opcional)
 
 ```bash
 gcloud run deploy movie-genre-api \
@@ -101,10 +105,10 @@ gcloud run deploy movie-genre-api \
   --allow-unauthenticated
 ```
 
-`--min-instances 0` es lo que mantiene el costo dentro del free tier: sin tráfico no hay
+Requiere un proyecto con facturación activa. `--min-instances 0` es lo que mantiene el costo dentro del free tier: sin tráfico no hay
 instancias corriendo. El precio es un arranque en frío de ~15 s. `--max-instances 2` es un
 tope de seguridad para que un pico de tráfico no genere factura.
 
 ## Stack
 
-Flask · scikit-learn · sentence-transformers · gunicorn · Docker · Google Cloud Run
+Flask · scikit-learn · sentence-transformers · gunicorn · Docker · Google Cloud Run · Cloudflare
